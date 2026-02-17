@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower Defense - Gra Obroniona</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- GAME CANVAS -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- MAIN MENU -->
+    <div id="mainMenu" class="screen screen-active">
+        <div class="menu-container">
+            <div class="menu-header">
+                <h1>TOWER DEFENSE</h1>
+                <p class="subtitle">Broń swój mur</p>
+            </div>
+            <div class="menu-buttons">
+                <button class="menu-btn" id="btnLevelSelect">
+                    <span class="btn-icon">🎮</span>
+                    <span>Wybierz Poziom</span>
+                </button>
+                <button class="menu-btn" id="btnShop">
+                    <span class="btn-icon">🛍️</span>
+                    <span>Sklep</span>
+                </button>
+                <button class="menu-btn" id="btnUpgrades">
+                    <span class="btn-icon">⚡</span>
+                    <span>Ulepszenia</span>
+                </button>
+                <button class="menu-btn" id="btnProfile">
+                    <span class="btn-icon">👤</span>
+                    <span>Profil</span>
+                </button>
+                <button class="menu-btn" id="btnUpdates">
+                    <span class="btn-icon">📋</span>
+                    <span>Aktualizacje</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEVEL SELECT -->
+    <div id="levelSelect" class="screen">
+        <button class="close-btn" id="closeLevelSelect">✕</button>
+        <div class="screen-content">
+            <h2>WYBIERZ POZIOM</h2>
+            <div id="levelGrid" class="level-grid"></div>
+        </div>
+    </div>
+
+    <!-- SHOP -->
+    <div id="shopScreen" class="screen">
+        <button class="close-btn" id="closeShop">✕</button>
+        <div class="screen-content">
+            <h2>SKLEP</h2>
+            <div class="shop-tabs">
+                <button class="shop-tab active" data-category="characters">Postacie</button>
+                <button class="shop-tab" data-category="avatars">Awatary</button>
+            </div>
+            <div id="shopItems" class="shop-items"></div>
+        </div>
+    </div>
+
+    <!-- UPGRADES -->
+    <div id="upgradesScreen" class="screen">
+        <button class="close-btn" id="closeUpgrades">✕</button>
+        <div class="screen-content">
+            <h2>ULEPSZENIA</h2>
+            <div id="upgradesList" class="upgrades-list"></div>
+        </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profileScreen" class="screen">
+        <button class="close-btn" id="closeProfile">✕</button>
+        <div class="screen-content">
+            <h2>PROFIL GRACZA</h2>
+            <div class="profile-container">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar" id="profileAvatar"></div>
+                    <button id="changeAvatarBtn" class="btn-primary">Zmień Awatar</button>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-field">
+                        <label>Nazwa gracza:</label>
+                        <input type="text" id="playerName" maxlength="18" class="profile-input">
+                        <button id="saveNameBtn" class="btn-small">Zapisz</button>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-label">Poziom:</span>
+                        <span class="stat-value" id="displayLevel">1</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-label">Monety:</span>
+                        <span class="stat-value" id="displayCoins">0</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-label">XP do następnego poziomu:</span>
+                        <span class="stat-value" id="displayXpTo">100</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-label">Postęp:</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="profileProgress"></div>
+                        </div>
+                        <span class="progress-percent" id="profilePercent">0%</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-label">Łączna liczba zabitych potworów:</span>
+                        <span class="stat-value" id="displayKills">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPDATES -->
+    <div id="updatesScreen" class="screen">
+        <button class="close-btn" id="closeUpdates">✕</button>
+        <div class="screen-content">
+            <h2>AKTUALIZACJE</h2>
+            <div id="updatesList" class="updates-list"></div>
+        </div>
+    </div>
+
+    <!-- AVATAR SELECTOR -->
+    <div id="avatarSelector" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeAvatarSelector">✕</button>
+            <h3>Wybierz Awatar</h3>
+            <div id="avatarGrid" class="avatar-grid"></div>
+        </div>
+    </div>
+
+    <!-- HUD (In-game UI) -->
+    <div id="hud" class="hud">
+        <div class="hud-left">
+            <div class="hud-item">
+                <span class="hud-label">Mur:</span>
+                <span id="hudWallHP" class="hud-value">100</span> HP
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">Monety:</span>
+                <span id="hudCoins" class="hud-value">0</span>
+            </div>
+        </div>
+        <div class="hud-center">
+            <div class="hud-item">
+                <span class="hud-label">Poziom:</span>
+                <span id="hudLevel" class="hud-value">1</span>
+            </div>
+        </div>
+        <div class="hud-right">
+            <div class="hud-item">
+                <span class="hud-label">Fala:</span>
+                <span id="hudWave" class="hud-value">1/X</span>
+            </div>
+            <button id="pauseBtn" class="btn-small">Pauza</button>
+        </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameOverScreen" class="screen">
+        <div class="gameover-container">
+            <h2 id="gameoverTitle">KONIEC GRY!</h2>
+            <div class="gameover-stats">
+                <div class="stat">
+                    <span>Poziom:</span>
+                    <span id="gameoverLevel">1</span>
+                </div>
+                <div class="stat">
+                    <span>Zdobyte monety:</span>
+                    <span id="gameoverCoins">0</span>
+                </div>
+                <div class="stat">
+                    <span>Zdobyte XP:</span>
+                    <span id="gameoverXp">0</span>
+                </div>
+                <div class="stat">
+                    <span>Zabite potwory:</span>
+                    <span id="gameoverEnemies">0</span>
+                </div>
+            </div>
+            <div class="gameover-buttons">
+                <button id="gameoverMenu" class="btn-primary">Menu</button>
+                <button id="gameoverRestart" class="btn-primary">Restart</button>
+                <button id="gameoverLevelSelect" class="btn-primary">Wybierz Poziom</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="pauseMenu" class="modal">
+        <div class="modal-content">
+            <h3>PAUZA</h3>
+            <div class="pause-buttons">
+                <button id="resumeBtn" class="btn-primary">Wznów</button>
+                <button id="pauseMenuBtn" class="btn-primary">Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEVEL COMPLETE -->
+    <div id="levelCompleteScreen" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeLevelComplete">✕</button>
+            <h2 class="success">POZIOM UKOŃCZONY!</h2>
+            <div class="level-complete-stats">
+                <div class="stat">
+                    <span>Monety:</span>
+                    <span id="completeCoins">0</span>
+                </div>
+                <div class="stat">
+                    <span>XP:</span>
+                    <span id="completeXp">0</span>
+                </div>
+                <div class="stat">
+                    <span>Zabite potwory:</span>
+                    <span id="completeEnemies">0</span>
+                </div>
+            </div>
+            <div class="level-complete-buttons">
+                <button id="nextLevelBtn" class="btn-primary">Następny Poziom</button>
+                <button id="completeMenuBtn" class="btn-primary">Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
